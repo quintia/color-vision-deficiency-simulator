@@ -168,6 +168,16 @@ canvasWrap.addEventListener("drop", (event) => {
   handleFileDrop(file);
 });
 
+document.addEventListener("paste", (event) => {
+  const items = event.clipboardData?.items ?? [];
+  const item = Array.from(items).find(
+    (entry) => entry.kind === "file" && entry.type.startsWith("image/")
+  );
+  if (!item) return;
+  event.preventDefault();
+  handleFileDrop(item.getAsFile());
+});
+
 filterSelect.addEventListener("change", () => {
   applyFilter(filterSelect.value);
 });
