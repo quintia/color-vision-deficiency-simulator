@@ -57,6 +57,16 @@ function clamp01(value) {
   return Math.min(1, Math.max(0, value));
 }
 
+function linearFromSrgb(value) {
+  return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+}
+
+function srgbFromLinear(value) {
+  return value <= 0.0031308 ? value * 12.92 : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+}
+
+const LINEAR_FROM_SRGB8 = Float64Array.from({ length: 256 }, (_, i) => linearFromSrgb(i / 255));
+
 function multiplyMat3Vec3(mat, vec) {
   return {
     x: vec.x * mat[0][0] + vec.y * mat[0][1] + vec.z * mat[0][2],
@@ -80,6 +90,7 @@ function anomalizeAmount(rgb, anomalize) {
   return 1 - clamp01(power) * (1 - anomalize);
 }
 
+// Expects and returns linear RGB, like the upstream filter.
 function hcirnSim(rgb, params) {
   const cRgb = { x: rgb.x, y: rgb.y, z: rgb.z };
   const cXyz = multiplyMat3Vec3(XYZ_FROM_RGB, cRgb);
@@ -161,7 +172,15 @@ function applyCvdFilter(imageData, name) {
       const m = r * 0.299 + g * 0.587 + b * 0.114;
       out = { x: m, y: m, z: m };
     } else {
-      out = hcirnSim({ x: r, y: g, z: b }, params);
+      const sim = hcirnSim(
+        {
+          x: LINEAR_FROM_SRGB8[data[i]],
+          y: LINEAR_FROM_SRGB8[data[i + 1]],
+          z: LINEAR_FROM_SRGB8[data[i + 2]]
+        },
+        params
+      );
+      out = { x: srgbFromLinear(sim.x), y: srgbFromLinear(sim.y), z: srgbFromLinear(sim.z) };
     }
 
     data[i] = clamp01(out.x) * 255;
