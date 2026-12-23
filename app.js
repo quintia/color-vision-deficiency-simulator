@@ -1,13 +1,17 @@
 import { FILTERS, applyCvdFilter } from "./filter.js";
 
 const fileInput = document.getElementById("file-input");
-const filterSelect = document.getElementById("filter-select");
+const filterOptions = document.getElementById("filters");
+const modeSelect = document.getElementById("mode-select");
+const modePrev = document.getElementById("mode-prev");
+const modeNext = document.getElementById("mode-next");
 const canvasWrap = document.getElementById("canvas-wrap");
 const canvas = document.getElementById("canvas");
 const emptyState = document.getElementById("empty");
 const dropHint = document.getElementById("drop-hint");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const zoomRange = document.getElementById("zoom-range");
+const zoomValue = document.getElementById("zoom-value");
 const zoomIn = document.getElementById("zoom-in");
 const zoomOut = document.getElementById("zoom-out");
 const zoom100 = document.getElementById("zoom-100");
@@ -52,6 +56,7 @@ function render() {
 
 function updateZoomUI() {
   zoomRange.value = viewState.scale.toFixed(2);
+  zoomValue.textContent = `${Math.round(viewState.scale * 100)}%`;
 }
 
 function setScale(newScale, anchor = null) {
@@ -98,9 +103,13 @@ function fitToFrame() {
   render();
 }
 
-function applyFilter(name) {
+function selectedFilter() {
+  return filterOptions.querySelector("input:checked").value;
+}
+
+function applyFilter() {
   if (!originalImage) return;
-  const imageData = applyCvdFilter(originalImage, name);
+  const imageData = applyCvdFilter(originalImage, selectedFilter());
   filteredCanvas.getContext("2d", { willReadFrequently: true }).putImageData(imageData, 0, 0);
   render();
 }
@@ -128,7 +137,7 @@ async function loadImage(file) {
 
   emptyState.style.display = "none";
   fitToFrame();
-  applyFilter(filterSelect.value);
+  applyFilter();
 }
 
 fileInput.addEventListener("change", (event) => {
@@ -178,9 +187,25 @@ document.addEventListener("paste", (event) => {
   handleFileDrop(item.getAsFile());
 });
 
-filterSelect.addEventListener("change", () => {
-  applyFilter(filterSelect.value);
-});
+// The buttons (wide screens) and the mode stepper (small screens) share one state.
+function selectFilter(name) {
+  filterOptions.querySelector(`input[value="${name}"]`).checked = true;
+  modeSelect.value = name;
+  applyFilter();
+}
+
+function stepFilter(step) {
+  const { options, selectedIndex } = modeSelect;
+  selectFilter(options[(selectedIndex + step + options.length) % options.length].value);
+}
+
+filterOptions.addEventListener("change", (event) => selectFilter(event.target.value));
+modeSelect.addEventListener("change", () => selectFilter(modeSelect.value));
+modePrev.addEventListener("click", () => stepFilter(-1));
+modeNext.addEventListener("click", () => stepFilter(1));
+
+// Browsers may restore form values on reload.
+selectFilter(selectedFilter());
 
 zoomIn.addEventListener("click", () => {
   setScale(viewState.scale * 1.1);

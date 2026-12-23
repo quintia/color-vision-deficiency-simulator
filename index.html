@@ -10,29 +10,92 @@
     <main class="page">
       <header class="header">
         <div class="controls">
-          <label class="file">
-            <input id="file-input" type="file" accept="image/*" />
-            <span>画像を選択</span>
+          <label class="chip file">
+            <span class="chip-label">画像</span>
+            <input id="file-input" class="visually-hidden" type="file" accept="image/*" />
+            <span class="button primary">開く</span>
           </label>
-          <label class="select">
-            <span>Filter</span>
-            <select id="filter-select">
-              <option value="normal">Original</option>
-              <option value="deutan">Deuteranopia</option>
-              <option value="deuteranomaly">Deuteranomaly</option>
-              <option value="protan">Protanopia</option>
-              <option value="protanomaly">Protanomaly</option>
-              <option value="tritan">Tritanopia</option>
-              <option value="tritanomaly">Tritanomaly</option>
-              <option value="monochrome">Monochrome (BT.601)</option>
+          <fieldset class="chip filters" id="filters">
+            <legend class="visually-hidden">見え方</legend>
+            <div class="filter-group">
+              <span class="chip-label">基本</span>
+              <div class="chip-row">
+                <label class="filter-option" title="Original">
+                  <input type="radio" name="filter" value="normal" aria-label="Original" checked />
+                  <span>元画像</span>
+                </label>
+                <label class="filter-option" title="Monochrome (BT.601)">
+                  <input type="radio" name="filter" value="monochrome" aria-label="Monochrome (BT.601)" />
+                  <span>白黒</span>
+                </label>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="chip-label">2型 Deutan</span>
+              <div class="chip-row">
+                <label class="filter-option priority" title="Deuteranopia">
+                  <input type="radio" name="filter" value="deutan" aria-label="Deuteranopia" />
+                  <span>2色覚</span>
+                </label>
+                <label class="filter-option priority" title="Deuteranomaly">
+                  <input type="radio" name="filter" value="deuteranomaly" aria-label="Deuteranomaly" />
+                  <span>異常3色覚</span>
+                </label>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="chip-label">1型 Protan</span>
+              <div class="chip-row">
+                <label class="filter-option priority" title="Protanopia">
+                  <input type="radio" name="filter" value="protan" aria-label="Protanopia" />
+                  <span>2色覚</span>
+                </label>
+                <label class="filter-option" title="Protanomaly">
+                  <input type="radio" name="filter" value="protanomaly" aria-label="Protanomaly" />
+                  <span>異常3色覚</span>
+                </label>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="chip-label">3型 Tritan</span>
+              <div class="chip-row">
+                <label class="filter-option" title="Tritanopia">
+                  <input type="radio" name="filter" value="tritan" aria-label="Tritanopia" />
+                  <span>2色覚</span>
+                </label>
+                <label class="filter-option" title="Tritanomaly">
+                  <input type="radio" name="filter" value="tritanomaly" aria-label="Tritanomaly" />
+                  <span>異常3色覚</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+          <div class="chip mode-stepper">
+            <button id="mode-prev" class="button" type="button" aria-label="前の見え方">←</button>
+            <select id="mode-select" aria-label="見え方">
+              <option value="normal">元画像</option>
+              <option value="deutan">2型 2色覚</option>
+              <option value="deuteranomaly">2型 異常3色覚</option>
+              <option value="protan">1型 2色覚</option>
+              <option value="protanomaly">1型 異常3色覚</option>
+              <option value="tritan">3型 2色覚</option>
+              <option value="tritanomaly">3型 異常3色覚</option>
+              <option value="monochrome">白黒 (BT.601)</option>
             </select>
-          </label>
-          <div class="zoom">
-            <button id="zoom-out" type="button">-</button>
-            <input id="zoom-range" type="range" min="0.2" max="4" step="0.01" value="1" />
-            <button id="zoom-in" type="button">+</button>
-            <button id="zoom-100" type="button">Original Size</button>
-            <button id="zoom-fit" type="button">Fit to View</button>
+            <button id="mode-next" class="button" type="button" aria-label="次の見え方">→</button>
+          </div>
+          <div class="chip zoom">
+            <span class="chip-label">
+              ズーム
+              <output id="zoom-value" for="zoom-range">100%</output>
+            </span>
+            <div class="chip-row">
+              <button id="zoom-out" class="button" type="button" aria-label="縮小">−</button>
+              <input id="zoom-range" type="range" min="0.2" max="4" step="0.01" value="1" aria-label="ズーム" />
+              <button id="zoom-in" class="button" type="button" aria-label="拡大">+</button>
+              <button id="zoom-100" class="button" type="button">等倍</button>
+              <button id="zoom-fit" class="button" type="button">全体</button>
+            </div>
           </div>
         </div>
       </header>
