@@ -292,24 +292,27 @@ body {
 
 
 /* Not enough room for one row: give the filters a row of their own. */
-@media (max-width: 1240px) {
+@media (max-width: 1020px) {
   .controls {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .filters {
+    grid-column: 1 / -1;
+    justify-self: start;
     order: 1;
+  }
+
+  /* Stay at the top right, where the one-row layout has it. */
+  .zoom {
+    justify-self: end;
   }
 }
 
 @media (max-width: 720px) {
   :root {
     --control-size: 44px;
-  }
-
-  .controls {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .filters {
@@ -348,6 +351,7 @@ body {
   }
 
   .zoom {
+    justify-self: stretch;
     margin-left: 0;
   }
 
